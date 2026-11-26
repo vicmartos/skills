@@ -1,6 +1,6 @@
 ---
 name: design-interview
-description: Interviews the user in dependency-ordered rounds to settle future behavior, design choices, and domain vocabulary, and records the decisions in interview.md. A quick mode turns a vague request into a three-line brief. Use when a change has open decisions, the user asks to be grilled on a design, or a request lacks its goal, check, scope, or target. Not for explaining current code (use clarify) or writing the spec (use to-spec).
+description: Interviews the user in dependency-ordered rounds to settle future behavior, design choices, and domain vocabulary, and records the decisions in interview.md. A quick mode turns a vague request into a three-line brief. Use when a change has open decisions, the user asks to be grilled on a design, or a request lacks its goal, check, scope, or target. Not for explaining current code (use explain) or writing the spec (use to-spec).
 disable-model-invocation: true
 argument-hint: "[topic, change folder, or request] [steering]"
 ---

@@ -1,52 +1,76 @@
 ---
 name: new-initiative
-description: Aligns Product and Engineering on a larger initiative through Project, Discovery, and Design documents, one stage per run, each with an explicit approval gate. Use when the user starts a cross-team initiative, needs a project brief, or wants to advance an initiative to its next stage. Not for a single change with settled scope (use design-interview and to-spec).
+description: Takes a cross-team initiative through Project, Discovery, and Design documents, one stage per run, with readiness criteria, an approval log, and an approval gate that only a listed decision maker can pass. Use when the user starts a larger initiative that needs Product and Engineering alignment, or wants to advance, revise, or record approval for an initiative stage. Not for a single change with settled scope (use design-interview and to-spec).
 disable-model-invocation: true
 argument-hint: "[initiative folder or name] [milestone] [steering]"
 ---
 
 # New initiative
 
-Take a larger initiative from outcome to system direction, one approved stage at a time. Each stage document is read next by its decision makers, and the approved Design is the input to `to-spec`. This skill never approves a stage on anyone's behalf.
+Take a larger initiative from outcome to system direction, one approved stage at a time: Project for why and what, Discovery for the options for one milestone, and Design for the chosen direction. Each stage document is read next by its decision makers, and the approved Design is the source for `to-spec`. Approval belongs to people. This skill never approves a stage, and writing, formatting, or reviewing a document never counts as approval.
 
 ## Inputs
 
-- The initiative and any existing stage documents.
-- Who owns the Product and Engineering decisions. One person may own both.
-- The milestone to work on, when there is more than one.
+- The initiative's name or change folder, and any existing stage documents.
+- The Product owner, the Engineering owner, and the approvers for each stage. One person may hold several roles.
+- The milestone, when there is more than one.
 - Treat any text after the command as the source reference and the steering.
 
 ## Rules
 
-| Stage | What to write |
-| --- | --- |
-| Project | User outcome, success measures, scope, exclusions, milestones, and decision makers. |
-| Discovery | One milestone's constraints, credible options, evidence and trade-offs, and the proposed direction. |
-| Design | The selected direction, components and interactions, important failure cases, and how success will be measured. |
+- **One stage per run.** Work on the first stage of the selected milestone that is not Approved. A later stage needs every earlier stage Approved.
+- **Each stage stays at its own level.**
 
-- Work on one stage per invocation.
-- Change the status to Approved only when an authorized decision maker explicitly approves that stage.
+  | Stage | Holds | Must not hold |
+  | --- | --- | --- |
+  | Project | Problem, users, outcomes and measures, scope and exclusions, requirements, milestones | Any technical approach |
+  | Discovery | Options and trade-offs for one milestone, including the status quo | APIs, schemas, or task lists |
+  | Design | The chosen direction's components, interactions, failure handling, and success measures | Slices, acceptance criteria, or tasks, which belong to `to-spec` and `to-plan` |
+
+- **Readiness before review.** A stage becomes Awaiting approval only when it is ready:
+  - Project: scope, exclusions, milestones, and measurable outcomes are specific enough to choose one milestone for Discovery, and each stage has named approvers.
+  - Discovery: the options include the status quo and at least one credible alternative, all compared on the same criteria. Evidence gaps are closed with `technical-research` or listed. The proposed direction says what it gives up.
+  - Design: every component and interaction of the chosen direction is described, each dependency has failure handling, success has a measure, and every open question has an owner.
+- **Critique, then align, then ask.** Before you mark a stage Awaiting approval, run `critique` on the draft, in a fresh read-only subagent if your tool has one. Resolve the findings. Then run one `design-interview` round on what remains open. Neither the critique nor the interview counts as approval.
+- **What counts as approval.** Only an explicit approval from a decision maker listed for that stage, given in this conversation or in a linked written record. Record it in the approval log with their verbatim words or the link. An ambiguous reply such as "looks good?" is feedback, not approval. When the person replying is not a listed decision maker, record their input as feedback and ask for the decision maker's approval.
+- **Revisions keep history.** When you revise a document, keep the approved content and record each change in the revisions table. Never rewrite what was approved without a record.
+- **Downstream invalidation.** When an Approved stage changes in substance (scope, outcomes, options, the chosen direction, or anything else a decision maker approved), set it back to Draft. Mark every later stage that relied on it **Needs re-approval**, and list them in the reply. Typo and formatting fixes are not changes in substance.
+- **State-heavy designs.** A design with three or more lifecycle states, retries, or concurrent actors includes a transition table that names the invariants and any dead ends. pstack's `statechart` skill can help, and is optional.
+- **Stay small when it is small.** If the work shows that the initiative is really one code change, stop and recommend `design-interview` plus `to-spec`, or pstack directly.
+- **No index file.** The document headers are the source of truth, and every reply computes the stage table from them.
 
 ## Steps
 
-1. Locate the initiative and any existing stage documents. Identify the decision makers. Ask which milestone to work on when there is more than one plausible choice. Done when the stage and milestone are known.
-2. Use the first stage without recorded approval for the selected milestone. A named later stage requires approval of its predecessors. Done when exactly one stage is selected.
-3. Draft or revise that stage. Mark it Awaiting approval when it is ready for review. Done when the document is saved with its status.
-4. If the stage is already awaiting approval, ask for a decision or revise it using the feedback supplied. Record who approved it and any conditions. Done when the approval or the feedback is recorded.
+1. Find the initiative's folder and read the header of each stage document. Identify the decision makers. Ask which milestone to work on when more than one is plausible. Done when the milestone and the decision makers are known.
+2. Select the stage: the first one for the milestone that is not Approved. If the user named a later stage, check that every earlier stage is Approved. Done when exactly one stage is selected, or the reply says which earlier stage must be approved first.
+3. If the stage is Awaiting approval, ask its listed decision makers for a decision, and record the reply in the approval log. On an approval, set the stage to Approved and stop. On feedback, continue with step 4. Done when the reply is recorded.
+4. Draft or revise the stage from its template: [PROJECT.md](references/PROJECT.md), [DISCOVERY.md](references/DISCOVERY.md), or [DESIGN.md](references/DESIGN.md). Keep the headings and their order. Replace every `{placeholder}`. Write "None" instead of deleting a required section. Done when every section has content or says None.
+5. Check readiness. If an item fails, keep the stage Draft and list the missing items. Done when every readiness item passes, or the gaps are listed.
+6. Run `critique`, resolve its findings, and run one `design-interview` round on what is still open. Done when the findings are resolved and the remaining open questions have owners.
+7. Set the status to Awaiting approval and name the approvers in the reply. Done when the header shows the new status.
 
 ## Output
 
-Each stage document starts with the artifact header (Status, Sources, Decision owners, Updated). Statuses are Draft, Awaiting approval, Approved, and Needs re-approval.
+`project.md`, `discovery-<milestone>.md`, or `design-<milestone>.md`, filled from its template. Each starts with the artifact header. Statuses: Draft → Awaiting approval → Approved, or Needs re-approval. Every reply ends with the stage table:
+
+| Stage | File | Status | Approvers | Next action |
+| --- | --- | --- | --- | --- |
+| {Project, Discovery, or Design} | {path} | {status} | {names or roles} | {what happens next, and who acts} |
 
 ## Stop conditions
 
-- The stage is marked Awaiting approval. End the invocation there.
-- The stage is approved. Record the approval and end the invocation. A later invocation advances to the next stage.
+- **Awaiting approval.** The stage is ready. Ask its decision makers to approve, and stop. Do not start the next stage.
+- **Approved.** Record the approval and stop. The next stage starts in a later run.
+- **Feedback from a non-approver.** Record it as feedback, ask the listed decision maker for a decision, and stop.
+- **Not ready.** List the readiness gaps. The stage stays Draft.
+- **Re-approval needed.** List every stage now marked Needs re-approval.
+- **Too small.** Recommend `design-interview` plus `to-spec`, or pstack directly.
 
 ## Next step
 
-- After Design approval, `to-spec` with the Design document as its source.
+- After Design approval, `to-spec` with the Design document as its source. It writes into the same change folder, as `spec-<milestone>.md` when the initiative has more than one milestone.
 - `to-adr` for each Design decision that meets the ADR bar.
+- `technical-research` for a Discovery evidence gap.
 
 <!-- artifact-rules:start -->
 ## Where to save

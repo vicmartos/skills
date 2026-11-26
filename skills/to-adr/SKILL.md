@@ -24,6 +24,7 @@ Preserve a settled trade-off so that a future maintainer understands why the sys
 - **What usually qualifies:** the architectural shape of a system, integration patterns between systems, technology choices with lock-in, ownership boundaries between teams or modules, deliberate deviations from the obvious path, constraints the code cannot show (legal, contractual, vendor), and rejected options that someone would propose again.
 - **Settled only.** A decision is settled when the source records agreement: who agreed, and where. Otherwise it is open.
 - **No invention.** Write "Not stated in the source" for context, options, or consequences that the source does not give. A short ADR is fine. One paragraph per section is enough when the context is simple.
+- **Evidence.** When the context depends on code or documentation, cite it: code as `path:line` at a commit, documentation by URL plus version.
 - **Numbering.** Scan the ADR directory for both `NNNN-slug.md` and `ADR-NNNN.md`. Take the highest number plus one, zero-padded to four digits. Never reuse a number, even after a gap. A number on an unmerged branch is provisional: if another branch merges the same number first, renumber before you merge.
 - **Status.** Accepted only when the source shows agreement, otherwise Proposed. Later statuses are `Superseded by NNNN` and Deprecated.
 - **Supersession.** The new ADR says "Supersedes NNNN". The old ADR gets a one-line status change only. Never rewrite its content.

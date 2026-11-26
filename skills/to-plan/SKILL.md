@@ -32,6 +32,7 @@ Order the work into slices that can each be built, demonstrated, and reviewed on
 - **Consumes and Produces.** Name the exact interface (type, endpoint, event, column, flag) that one slice gives another. A later slice consumes only what an earlier slice produces or what already exists.
 - **Verification proves the claim.** Every check has a command or procedure and a pass condition. Tests alone do not verify a change to how people interact with the system: add a live check that drives the real surface. When the plan claims a speedup, name the metric and its baseline.
 - **Coverage.** Every AC maps to at least one slice, and every slice covers at least one AC. A prerequisite slice that covers none has its own check for what it establishes.
+- **Evidence.** Cite each existing interface, test, or command that a slice relies on as `path:line`, at a named revision when it is not the working tree. Report a run only if you ran it. When a cheap, read-only check would settle a claim, run it instead of asking.
 - **Status.** New slices start Planned. Only `to-tasks` moves a slice to In progress or Done, and Done always links evidence: a merged PR or a commit.
 - **IDs.** Define each `S<n>` once, in its heading. Never renumber or reuse one. Position sets the order: a slice inserted between S2 and S3 takes the next unused number. After the plan is Agreed, record every slice added, removed, or re-scoped in the change log.
 

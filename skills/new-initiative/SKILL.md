@@ -36,6 +36,7 @@ Take a larger initiative from outcome to system direction, one approved stage at
 - **Revisions keep history.** When you revise a document, keep the approved content and record each change in the revisions table. Never rewrite what was approved without a record.
 - **Downstream invalidation.** When an Approved stage changes in substance (scope, outcomes, options, the chosen direction, or anything else a decision maker approved), set it back to Draft. Mark every later stage that relied on it **Needs re-approval**, and list them in the reply. Typo and formatting fixes are not changes in substance.
 - **State-heavy designs.** A design with three or more lifecycle states, retries, or concurrent actors includes a transition table that names the invariants and any dead ends. pstack's `statechart` skill can help, and is optional.
+- **Evidence.** Cite current-state claims and option evidence: code as `path:line` at a named revision, other repositories by a permalink pinned to a commit, documentation by URL plus version. Label each claim **Code shows**, **Documented**, **Authors stated**, **Inferred**, or **Not verified**.
 - **Stay small when it is small.** If the work shows that the initiative is really one code change, stop and recommend `design-interview` plus `to-spec`, or pstack directly.
 - **No index file.** The document headers are the source of truth, and every reply computes the stage table from them.
 

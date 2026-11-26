@@ -44,7 +44,7 @@ Use it when the request lacks only its goal, its pass/fail check, its scope, or 
 2. Establish current behavior from the code, tests, configuration, glossary, and ADRs. Done when every fact the decisions depend on is cited or listed as not verified.
 3. Map the design tree: list the open decisions and the prerequisites of each, then compute the frontier. Done when each open decision is on the frontier or waits on a named prerequisite.
 4. Ask one round of at most five frontier questions. Before the questions, list the facts you looked up, so the user can correct them. Done when the round is sent.
-5. Record the answers. An accepted answer becomes `D-NN` with its reason, who decided, and the round. A skipped question stays `Q-NN` with an owner. Write or append to `interview.md` after every round, with status Draft. Done when the file matches the conversation.
+5. Record the answers. An accepted answer becomes `D-NN` with its reason, who decided, and the round. A skipped question stays `Q-NN` with an owner. Write or append to `interview.md` after every round, with status Draft, filling [NOTES.md](references/NOTES.md): keep the headings and their order, replace every `{placeholder}`, and write "None" instead of deleting a required section. Done when the file matches the conversation.
 6. Recompute the frontier and repeat steps 4 and 5. Done when the frontier is empty, and each remaining open question has an owner outside this interview.
 7. Summarize the decisions, the vocabulary and proposed glossary changes, the open questions with owners, the candidate ADRs, and what is ready for which skill. Ask the user to confirm shared understanding, then set the status to Agreed. Done when the user confirms.
 

@@ -22,7 +22,7 @@ Settle by: {run: /interrogate or /pstack:interrogate | experiment: technical-res
 {Left out: N more findings. Ask to see them.}
 ```
 
-- **Verdict.** Not ready when any Blocker remains. Ready after fixes when only Major or Minor findings remain. Ready when there is nothing above Minor.
+- **Verdict.** Not ready when any Blocker remains. Ready after fixes when a Major finding remains but no Blocker. Ready when only Minor findings, or none, remain.
 - **IDs.** Number findings `F-01`, `F-02`, and so on, in ranked order. In a re-review, keep the earlier IDs and number new findings after the highest one.
 - **Location.** `{file} § {heading}` names the nearest heading above the quoted passage.
 - **Quote.** Copy the passage exactly. Shorten with "…" only in the middle.

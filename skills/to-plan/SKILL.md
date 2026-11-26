@@ -1,39 +1,84 @@
 ---
 name: to-plan
-description: Turns a spec or agreed brief into an implementation plan with ordered, independently verifiable slices (S1), dependencies, and verification. Use when a spec is agreed and the work needs sequencing, or the user asks for an implementation plan. Not for task briefs for one slice (use to-tasks).
+description: Turns an agreed spec or brief into plan.md, a set of ordered vertical slices (S1) with statuses, a coverage matrix, dependencies, and pass/fail verification. Use when a spec is agreed and the work needs sequencing, or the user asks for an implementation plan. Not for a one- or two-file fix with an obvious approach (hand it to pstack) or for task briefs (use to-tasks).
 disable-model-invocation: true
 argument-hint: "[spec path or topic] [steering]"
 ---
 
 # Write an implementation plan
 
-Order the work into slices that a reviewer can verify one at a time. The plan is read next by `critique` and `to-tasks`. This skill never starts the implementation.
+Order the work into slices that can each be built, demonstrated, and reviewed on their own. `critique` reviews the plan next, and `to-tasks` turns one slice at a time into task briefs. This skill hands back the plan and stops. It never starts the implementation.
 
 ## Inputs
 
-- The named spec or brief. When no spec is named or available, the agreed outcome and constraints from the conversation.
-- The affected code paths, existing contracts, tests, and relevant ADRs.
+- The source: `spec.md`, or an agreed brief when there is no spec.
+- The affected code paths, existing contracts, tests, and ADRs.
+- An existing `plan.md` for the same change, when revising.
 - Treat any text after the command as the source reference and the steering.
+
+## Rules
+
+- **Skip small work.** When the change touches one or two files and the approach is obvious, write no plan. Say so, and give a direct pstack handoff instead (format below).
+- **Stop rather than guess.** When the source is missing, contradicts itself, or would make you invent behavior, do not fill the gap. If one question would unblock you, ask it with a recommended answer. Otherwise stop, list each gap with the decision it blocks, and name the skill that settles it (`design-interview` for decisions, `technical-research` for facts).
+- **Settle facts yourself.** Answer technical unknowns with a throwaway prototype or `technical-research` before you write slices. Ask the user only about product or preference choices.
+- **Slice shape.**
+  - Slices are vertical. Each one goes through every layer it touches.
+  - A finished slice can be demonstrated on its own.
+  - A slice fits in one implementation session or one PR.
+  - Prefactoring comes first: make the change easy, then make the easy change.
+  - Do the riskiest unknown early.
+  - Build the test harness in the first slice that needs it.
+  - A wide mechanical change uses expand, then migrate in batches, then contract, instead of one vertical slice.
+- **Consumes and Produces.** Name the exact interface (type, endpoint, event, column, flag) that one slice gives another. A later slice consumes only what an earlier slice produces or what already exists.
+- **Verification proves the claim.** Every check has a command or procedure and a pass condition. Tests alone do not verify a change to how people interact with the system: add a live check that drives the real surface. When the plan claims a speedup, name the metric and its baseline.
+- **Coverage.** Every AC maps to at least one slice, and every slice covers at least one AC. A prerequisite slice that covers none has its own check for what it establishes.
+- **Status.** New slices start Planned. Only `to-tasks` moves a slice to In progress or Done, and Done always links evidence: a merged PR or a commit.
+- **IDs.** Define each `S<n>` once, in its heading. Never renumber or reuse one. Position sets the order: a slice inserted between S2 and S3 takes the next unused number. After the plan is Agreed, record every slice added, removed, or re-scoped in the change log.
+
+Direct pstack handoff, for the skip rule:
+
+```text
+Cursor:      /poteto-mode {one-line instruction} in {repo}.
+Claude Code: /pstack:poteto-mode {one-line instruction} in {repo}.
+
+Goal: {one sentence}
+Done when: {pass/fail check}
+Show me: {changed paths, the exact command and its result, anything unmet}
+Context: {repo}, branch {branch} at {sha}. {verified facts, with path:line}
+Constraints: {real constraints}. Stop after the fix for review.
+```
 
 ## Steps
 
-1. Use the named spec or brief. If a named spec cannot be located, resolve that input before drafting. When no spec is available, restate the agreed outcome and constraints, cite the brief or conversation, and list assumptions that affect the plan. Done when the source is fixed.
-2. Inspect the affected code paths, existing contracts, tests, and relevant ADRs. Order the work into slices that each leave a result a reviewer can verify. Prefer increments that demonstrate the behavior end to end. Give prerequisite work its own slice, with a check for what it establishes. Done when every slice has an observable result.
-3. For each slice, write a stable ID such as `S1`, a deliverable, the criteria it covers, its dependencies, the interfaces or data boundaries affected, and the verification with its expected result. Put rollout, migration, and compatibility work in the slice where it applies. Done when every acceptance criterion is covered and the dependencies give a workable order.
+1. Read the source and its status. If the user named a spec you cannot find, ask for it. If the spec is still Draft, say so in the reply: you can draft the plan, but it cannot be Agreed before the spec is. Done when the source's ACs are listed.
+2. Apply the skip rule. Done when you have decided to plan, or replied with a direct handoff.
+3. Read the baseline: the affected code paths, contracts, tests, and ADRs. Settle open technical questions. Done when every question that shapes a slice is answered, or is listed with an owner.
+4. Design the slices with the slice-shape rules. Done when each slice has an outcome that a reviewer can demonstrate, and the order respects every dependency.
+5. Write `plan.md` from [PLAN.md](references/PLAN.md). Keep the headings and their order. Replace every `{placeholder}`. Write "None" instead of deleting a required section. When `plan.md` already exists, revise it in place and keep its IDs and statuses. Done when every section has content or says None.
+6. Self-check, and fix what fails. Done when every answer is yes:
+   - Does every AC appear in the coverage matrix, and does every slice cover an AC or carry its own check?
+   - Does every slice have at least one check with a pass condition?
+   - Does everything a slice Consumes appear in an earlier slice's Produces, or exist today?
+   - Does every slice depend only on earlier slices?
+   - Does migration and compatibility work sit in the slice that needs it?
+7. Review the plan with the user. Ask: is each slice the right size, are the dependencies real, and should any slice be merged or split? Revise until the user agrees, then set the status to Agreed. Done when the user agrees or asks to stop.
 
 ## Output
 
-A plan that starts with the artifact header (Status, Sources, Decision owners, Updated). Status is Draft until the user agrees, then Agreed. Preserve slice IDs when updating a plan.
+`plan.md`, filled from [PLAN.md](references/PLAN.md). It starts with the artifact header, whose source is the spec at a named revision. The plan's status moves Draft → Agreed. Each slice's status moves Planned → In progress → Done.
 
 ## Stop conditions
 
-- The plan is written. Hand it back for review and stop.
-- A named spec cannot be found. Ask for it and stop.
+- **Skipped.** The change is small and settled. Reply with the direct handoff. Write no file.
+- **Source not found, or gaps.** Ask the one question, or list the gaps. Write nothing.
+- **Written.** Reply with the path, the slices (ID, title, depends on), the coverage gaps if any, and the review questions. Then stop. Implementation starts only when the user says go.
+- **Agreed.** The user agrees. Set the status to Agreed and stop.
 
 ## Next step
 
 - `critique` on the plan.
-- `to-tasks` for the first ready slice.
+- `to-tasks` for the first ready slice, or pstack directly (`/poteto-mode` in Cursor, `/pstack:poteto-mode` in Claude Code) when a slice is already as concrete as a task.
+- `to-adr` for an approach decision that meets the ADR bar.
 
 <!-- artifact-rules:start -->
 ## Where to save

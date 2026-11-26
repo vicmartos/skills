@@ -1,39 +1,64 @@
 ---
 name: to-spec
-description: Turns agreed decisions from an interview, an approved Design, or a brief into a spec with observable behavior and stable, testable acceptance criteria (AC-01). Use when behavior is agreed and needs a written contract, or the user asks to write the spec. Not for open decisions (use design-interview) or implementation order (use to-plan).
+description: Turns agreed decisions from interview notes, an approved Design, or a brief into spec.md, a contract of observable behavior with stable, testable acceptance criteria (AC-01). Use when behavior is agreed and needs a written contract, or the user asks to write or revise the spec. Not for open decisions (use design-interview) or implementation order (use to-plan).
 disable-model-invocation: true
 argument-hint: "[source path or topic] [steering]"
 ---
 
 # Write a spec
 
-Record agreed behavior as a contract that callers, reviewers, and `to-plan` can rely on. This skill never settles open decisions and never plans the implementation.
+Write down agreed behavior as a contract: what callers and operators can observe, and the acceptance criteria that prove it. `critique` reviews the spec next, and `to-plan` slices it. This skill synthesizes what was agreed. It never interviews, never settles an open decision, and never chooses an implementation.
 
 ## Inputs
 
-- The named source (interview notes, an approved Design, or a brief), or the agreement reached in the conversation.
-- Existing contracts, relevant tests, and ADRs.
+- The source: interview notes (`interview.md`), an approved Design (`design-<milestone>.md`), a brief, or decisions agreed in this conversation.
+- The baseline: the code, tests, existing specs, and ADRs that the behavior touches.
+- The project glossary, if there is one (`GLOSSARY.md`, `CONTEXT.md`, or `docs/glossary.md`).
+- An existing `spec.md` for the same change, when revising.
 - Treat any text after the command as the source reference and the steering.
+
+## Rules
+
+- **Stop rather than guess.** When the source is missing, contradicts itself, or would make you invent behavior, do not fill the gap. If one question would unblock you, ask it with a recommended answer. Otherwise stop, list each gap with the decision it blocks, and name the skill that settles it (`design-interview` for decisions, `technical-research` for facts). When three or more gaps affect the contract, recommend `design-interview` before any drafting.
+- **Behavior, not mechanism.** Describe what is observable at a boundary: an API, a CLI, an event consumer, a UI. Function names, tables, and libraries belong in the plan, unless the source agreed them as a public contract.
+- **Criteria follow [CRITERIA.md](references/CRITERIA.md).** Use Given/When/Then bullets in each `AC-NN` block. When the project already keeps executable `.feature` files, follow that convention instead.
+- **Evidence.** Cite code as `path:line`, at a named revision when it is not the working tree. Label each baseline claim **Code shows**, **Tests cover**, **Documented**, **Inferred**, or **Not verified**. Report a test run only if you ran it. When a cheap, read-only check would settle a claim, run it instead of asking.
+- **Vocabulary.** Use the glossary's terms. A source term that conflicts with the glossary is a gap.
+- **IDs freeze once the spec is Agreed.** After that, a change adds a new AC or marks the old one modified, with a date. Never renumber or reuse an ID.
+- **User stories are optional.** Write at most seven, and only when they clarify who acts.
 
 ## Steps
 
-1. Read the source, existing contracts, relevant tests, and ADRs to establish the baseline. Resolve a missing named source or a material disagreement about the contract before drafting. Done when the source and baseline are known.
-2. Write the problem and intended outcome, scope, observable behavior, applicable public interfaces and compatibility promises, and acceptance criteria. Describe what callers or operators can observe, including relevant failures and boundaries. Use the established project vocabulary. Done when every agreed decision appears in the spec.
-3. Give each acceptance criterion a stable ID such as `AC-01` and a concrete input or situation with an expected result. Preserve IDs when revising and assign fresh IDs to new criteria. Cite the source of the agreement. Done when every criterion has an ID and a pass/fail example.
+1. Read the source in full. If the user named a source you cannot find, ask for it. When the source is this conversation, quote each decision you rely on. Done when every decision you will use has an ID (`D-01`) or a quote.
+2. Read the baseline: the code paths, tests, existing specs, and ADRs that the behavior touches. Done when you can describe today's behavior with a citation for each claim.
+3. Find the gaps. Compare the source with the template sections and with the six coverage lenses in [CRITERIA.md](references/CRITERIA.md). Apply the stop rule. Done when no gap remains, or you have asked one question, or you have stopped with the gap list.
+4. Draft the spec from [SPEC.md](references/SPEC.md). Keep the headings and their order. Replace every `{placeholder}`. Write "None" instead of deleting a required section. When `spec.md` already exists, revise it in place and keep its IDs. Done when every section has content or says None.
+5. Write the acceptance criteria. Walk the six lenses for each behavior rule, and give each lens an AC or a line "Not applicable: {reason}". Name the boundary that proves each AC. Prefer the project's existing test seams, the highest seam that works, and as few seams as possible. Confirm an unusual seam with the user. Done when every rule has six lens entries and every AC names its boundary, lens, and source.
+6. Self-check, and fix what fails. Done when every answer is yes:
+   - Can every AC be observed, and can it fail?
+   - Does every source decision map to an AC or to Out of scope?
+   - Do the terms match the glossary?
+   - Is the spec free of implementation detail that the source did not agree as a contract?
+   - Do existing IDs keep their numbers?
+7. Save with status Draft and reply. When the user explicitly agrees, set the status to Agreed and update the date. Done when the reply states the path, the status, the AC count, and the open questions.
 
 ## Output
 
-A spec that starts with the artifact header (Status, Sources, Decision owners, Updated). Status is Draft until the user agrees, then Agreed, and later Superseded. Never renumber or reuse an AC ID.
+`spec.md`, filled from [SPEC.md](references/SPEC.md), with criteria written to [CRITERIA.md](references/CRITERIA.md). It starts with the artifact header. The status moves Draft → Agreed → Superseded. Only the user's explicit agreement makes it Agreed. A spec becomes Superseded when a later spec replaces it; link the replacement in its header.
 
 ## Stop conditions
 
-- The spec is written and the reply states its path.
-- The source is missing or contradicts itself. List the gaps and stop.
+- **Written.** Reply with the path, status Draft, the AC count, the open questions with owners, and a recommendation to run `critique`.
+- **Source not found.** Ask for the source. Write nothing.
+- **One blocking gap.** Ask the question with a recommended answer. Write nothing until it is answered.
+- **Several gaps.** Reply with a table of gap, decision it blocks, and skill that settles it. Write nothing. With three or more contract gaps, recommend `design-interview`.
+- **Agreed.** The user agrees explicitly. Set the status to Agreed and stop.
 
 ## Next step
 
 - `critique` on the spec, then `to-plan`.
-- `to-adr` for any architectural decision the spec surfaced.
+- `to-adr` for an architectural decision that the spec surfaced.
+- `design-interview` or `technical-research` when gaps stopped the run.
 
 <!-- artifact-rules:start -->
 ## Where to save

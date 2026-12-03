@@ -132,15 +132,6 @@ Each copy holds an `.installed-from` file with the repository and the commit. `u
 
 The installer never overwrites anything it did not install. When `<target>/<name>` exists and is not a link into this checkout, it reports a conflict, leaves the entry alone, processes the other skills, and exits non-zero. With `--force`, it first moves the entry to a backup such as `~/.claude/skills-backup/20261126T101500/to-spec`, which sits outside every skill directory, so it never loads as a skill. `remove` deletes a link only when it points into this checkout, and moves a copy to the backup instead of deleting it.
 
-### How linked skills behave
-
-- **One source.** An edit through `~/.claude/skills/to-spec/SKILL.md` or `~/.agents/skills/to-spec/SKILL.md` changes `skills/to-spec/SKILL.md` in the repository. Every tool sees it, and `git status` shows it. Commit from the repository.
-- **Folders are linked, not files.** Many editors save by writing a temporary file and renaming it over the original. On a linked file, that would replace the link with a plain copy, and the two would drift apart without warning. The whole `skills/` folder is not linked either, because that would hide your other personal skills.
-- **Branches.** Checking out another branch in the repository changes the installed skills immediately. Try risky edits in a separate `git worktree`, which the links do not point to.
-- **Moving the repository** leaves dangling links. `scripts/install.sh status` reports them. A plain `link` treats a broken link as a conflict and leaves it alone, because it cannot tell your old links from another collection's. Run `scripts/install.sh link --all --force` from the new location to repoint them. The old links move to the backup.
-- **Reloading.** Claude Code watches `~/.claude/skills/` and picks up edits within the session. Its docs do not say whether that covers edits inside a link's target, so run `/reload-skills` if an edit does not appear. Cursor's docs do not describe reloading. The manual checks record what happens.
-- **Duplicates in Cursor.** Cursor finds each skill in both `~/.agents/skills/` and `~/.claude/skills/`. Both entries are the same files, so they cannot diverge. Whether Cursor lists them once or twice is not yet recorded: see [evals/MANUAL.md](evals/MANUAL.md). If the duplicates are a nuisance, run `scripts/install.sh remove --targets agents --all`. Cursor still loads the skills from `~/.claude/skills/`, but Codex and other agents that read only `~/.agents/skills/` lose them.
-
 ### Skills with the same name
 
 - **pstack.** At pstack commit `b7b93c3`, none of the nine names collide with a pstack skill. In Claude Code, pstack's skills are namespaced anyway (`/pstack:<name>`).
@@ -211,5 +202,3 @@ The collection uses original instructions and examples. Matt Pocock's interviews
 | `to-tasks` | [Integralist's `to-tasks`](https://github.com/Integralist/agent-skills/blob/1d7fcc44a15104e207b851311520ed4a0afd469d/.agents/skills/to-tasks/SKILL.md), [Matt's `to-tickets`](https://github.com/mattpocock/skills/blob/d65391149dbb5fe76478e76fa8d5122b2aa5a70e/skills/engineering/to-tickets/SKILL.md), [pstack's poteto-mode guide](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack/docs/guide/02-poteto-mode.md) (handoff format) |
 | `to-adr` | [Integralist's `to-adr`](https://github.com/Integralist/agent-skills/blob/1d7fcc44a15104e207b851311520ed4a0afd469d/.agents/skills/to-adr/SKILL.md), [Matt's ADR criteria](https://github.com/mattpocock/skills/blob/d65391149dbb5fe76478e76fa8d5122b2aa5a70e/skills/engineering/domain-modeling/ADR-FORMAT.md) |
 | `critique` | [Integralist's `critique`](https://github.com/Integralist/agent-skills/blob/1d7fcc44a15104e207b851311520ed4a0afd469d/.agents/skills/critique/SKILL.md), [pstack `interrogate`](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack/skills/interrogate/SKILL.md) |
-
-**Licenses.** At commit `1d7fcc4`, Integralist's `agent-skills` has no license file for its skills, so no wording is taken from it: only ideas. Matt Pocock's `skills` and pstack are MIT-licensed. The text in this collection is original, and the collection is available under the [MIT License](LICENSE).

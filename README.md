@@ -95,6 +95,19 @@ In the target project, every working artifact of one change lives in one folder 
 
 ## Install the skills
 
+There are two ways to install them:
+
+- **The `skills` CLI** is the quickest way to use the skills as they are.
+- **The script in this repository** suits development. It links the skills to a clone, so an edit made while you improve a skill is live at once.
+
+### With the skills CLI
+
+```bash
+npx skills@latest add vicmartos/skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose
+```
+
+### From a clone, for development
+
 Link each skill folder into the directories your tools read. An edit made in the repository, or through either link, is then live in every tool.
 
 | Directory | Claude Code | Cursor | Codex |

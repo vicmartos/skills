@@ -141,15 +141,38 @@ check "5. update backs up the old copy" [ -n "$(ls -d "$dest"-backup/*/to-spec 2
 "$install" remove --dest "$dest" to-spec >/dev/null
 check "5. remove moves a copy out of the skill directory" [ ! -e "$dest/to-spec" ]
 
-# 6. Moving the checkout leaves dangling links; link from the new place repairs them.
+# 6. Moving the checkout leaves dangling links. A plain link reports them as
+#    conflicts and leaves them alone; link --force repoints them.
 "$install" link --all >/dev/null
 moved="$work/moved"
 mv -- "$checkout" "$moved"
 status=$("$moved/scripts/install.sh" status --all)
 check "6. status reports every link as dangling" \
   [ "$(grep -c '^dangling' <<<"$status")" = "$expected_links" ]
-"$moved/scripts/install.sh" link --all >/dev/null
-check "6. link from the new location repairs them" links_resolve_into "$moved"
+rc=0
+"$moved/scripts/install.sh" link --all >/dev/null 2>&1 || rc=$?
+check "6. link without --force exits non-zero on broken links" [ "$rc" -ne 0 ]
+count_broken() {
+  local l n=0
+  for l in "$agents"/* "$claude"/*; do
+    if [ -L "$l" ] && [ ! -e "$l" ]; then n=$((n + 1)); fi
+  done
+  printf '%s' "$n"
+}
+check "6. link without --force leaves the broken links alone" \
+  [ "$(count_broken)" = "$expected_links" ]
+"$moved/scripts/install.sh" link --all --force >/dev/null
+check "6. link --force from the new location repoints them" links_resolve_into "$moved"
+
+# 7. A broken link from another collection is never replaced without --force.
+other="$agents/to-plan"
+rm -- "$other"
+ln -s -- "$work/elsewhere/skills/to-plan" "$other"
+rc=0
+"$moved/scripts/install.sh" link --targets agents to-plan >/dev/null 2>&1 || rc=$?
+check "7. a foreign broken link is a conflict" [ "$rc" -ne 0 ]
+check "7. the foreign broken link is untouched" \
+  [ "$(readlink -- "$other")" = "$work/elsewhere/skills/to-plan" ]
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

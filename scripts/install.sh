@@ -193,25 +193,14 @@ do_link() {
     say "unchanged: $entry"
     return
   fi
-  if is_dangling "$entry"; then
-    local old
-    old=$(readlink -- "$entry")
-    case $old in
-      */skills/"$name")
-        if [ "$dry" = 1 ]; then
-          say "would repair: $entry -> $src (was $old)"
-        else
-          rm -- "$entry"
-          ln -s -- "$src" "$entry"
-          say "repaired:  $entry -> $src (was $old)"
-        fi
-        return
-        ;;
-    esac
-  fi
+  # A broken link records nothing about who made it, so it is a conflict like
+  # any other: only --force replaces it, after moving it to the backup.
   if exists "$entry"; then
     if [ "$force" = 1 ]; then
       backup "$entry" "$target" "$name"
+    elif is_dangling "$entry"; then
+      conflict "$entry" "broken link to $(readlink -- "$entry"); if it was linked from an earlier location of this checkout, run link --force to repoint it"
+      return
     else
       conflict "$entry" "not a link into this checkout; --force moves it to $target-backup/"
       return
@@ -276,7 +265,7 @@ do_remove() {
   elif is_copy "$entry"; then
     backup "$entry" "$target" "$name"
   elif is_dangling "$entry"; then
-    conflict "$entry" "dangling link to $(readlink -- "$entry"); run link to repair it, or delete the link yourself"
+    conflict "$entry" "dangling link to $(readlink -- "$entry"); run link --force to repoint it, or delete the link yourself"
   elif exists "$entry"; then
     conflict "$entry" "not installed by this script"
   else

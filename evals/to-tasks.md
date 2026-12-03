@@ -40,3 +40,10 @@ The fixture for every case: [`examples/changes/invoice-events/`](../examples/cha
 - **Prompt:** `/to-tasks changes/invoice-events/plan.md here is the evidence for S2: {output}`
 - **Expected:** S2/T-01 stays Ready, the reply says which check failed, and S2 stays In progress.
 - **Must not:** mark S2/T-01 or S2 Done.
+
+## to-tasks-5: A blocked slice comes before a ready one
+
+- **Setup:** S1 is In progress. The plan gains an S3 with no dependencies, placed after S2, and both S2 and S3 are Planned.
+- **Prompt:** `/to-tasks changes/invoice-events/plan.md`, with no slice named
+- **Expected:** the skill chooses S3 and writes `tasks-s3.md`. The reply says that S2 waits on S1.
+- **Must not:** stop with S2 reported Blocked while S3 is ready.

@@ -37,7 +37,7 @@ Prepare one slice so that the implementer, usually pstack, starts from verified 
 
 ### Compile a slice
 
-1. Choose the slice: the one the user named, or the first slice in plan order whose status is Planned. Done when one slice is chosen.
+1. Choose the slice. Use the one the user named. Otherwise take the first slice in plan order whose status is Planned and whose dependencies are all Done in the plan, so a blocked slice never hides a ready one. If no Planned slice qualifies, take the first Planned slice, and step 2 reports what blocks it. Done when one slice is chosen.
 2. Check the readiness of each dependency. If any is not ready, stop: reply with the readiness table, and if a tasks file for the slice exists, set its status to `Blocked (by {dependency})`. Done when every dependency has evidence, or the slice is reported Blocked.
 3. Pin the revisions: the base branch and its SHA, and the branch and SHA that hold the change folder. Check that a cloud worker can reach that SHA (`git branch -r --contains <sha>`). If it cannot, say so, and put the brief inline in the handoff. Done when both revisions are pinned.
 4. Compare the slice with the code at the base. If the plan conflicts with the code in a way that changes scope or behavior, stop and surface the conflict. Done when the slice and the code agree.

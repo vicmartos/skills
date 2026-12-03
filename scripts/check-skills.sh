@@ -12,7 +12,8 @@
 #      reference files link to no other file
 #   5. the artifact-rules block is identical in every skill that writes files
 #   6. SKILL.md has the required sections, in skeleton order, and every step says "Done when"
-#   7. skills-ref validate, when skills-ref is installed
+#   7. skills-ref validate, when skills-ref is installed, on a copy of each skill
+#      without the tool-specific keys disable-model-invocation and argument-hint
 #   8. no file under skills/ mentions the old docs/changes/ default
 # Extra skeleton checks: only known frontmatter keys, no $ARGUMENTS placeholder.
 set -euo pipefail
@@ -275,11 +276,32 @@ print(f"{len(skill_dirs)} skills checked, {len(blocks)} artifact-rules blocks, "
 sys.exit(1 if errors else 0)
 PY
 
-# 7. skills-ref, when installed
+# 7. skills-ref, when installed. The spec allows only its own frontmatter keys,
+#    so skills-ref rejects keys that Cursor and Claude Code read. Validate a
+#    copy of each skill without those keys, so any other failure still counts.
+tool_keys='disable-model-invocation|argument-hint'
 if command -v skills-ref >/dev/null 2>&1; then
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/check-skills.XXXXXX")
+  trap 'rm -rf -- "$tmp"' EXIT
   for dir in "$repo"/skills/*/; do
-    skills-ref validate "${dir%/}" || status=1
+    dir=${dir%/}
+    name=$(basename -- "$dir")
+    cp -R -- "$dir" "$tmp/$name"
+    # Drop the tool-specific keys from the frontmatter only (between the first two ---).
+    awk -v keys="^($tool_keys):" '
+      NR == 1 && /^---[[:space:]]*$/ { infm = 1; print; next }
+      infm && /^---[[:space:]]*$/ { infm = 0; print; next }
+      infm && $0 ~ keys { next }
+      { print }
+    ' "$dir/SKILL.md" >"$tmp/$name/SKILL.md"
+    if out=$(skills-ref validate "$tmp/$name" 2>&1); then
+      printf '%s\n' "${out//"$tmp/"/"$repo/skills/"}"
+    else
+      printf '%s\n' "${out//"$tmp/"/"$repo/skills/"}"
+      status=1
+    fi
   done
+  echo "note: skills-ref ran without the tool-specific keys ${tool_keys//|/, } (check 7)"
 else
   echo "skip: skills-ref is not installed (check 7)"
 fi

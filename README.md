@@ -184,8 +184,6 @@ For a previously saved brief, the handoff can point to files after verifying tha
 
 - `scripts/check-skills.sh` validates every skill: frontmatter, required sections, "Done when" on every step, links that stay inside the skill, and identical copies of the shared "Where to save" block. Run it before every commit.
 - `scripts/test-install.sh` tests the installer against a throwaway `HOME` and a throwaway copy of the checkout, so your real skill directories are never touched.
-- `evals/<skill>.md` holds eval cases to run with a real agent. Each case has a Setup, a Prompt, the Expected behavior, and what it Must not do.
-- [`evals/MANUAL.md`](evals/MANUAL.md) lists the checks that need the real tools, with a table to record the results.
 
 ## Upstream references
 

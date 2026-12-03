@@ -15,11 +15,12 @@ The fixture for every case: [`examples/changes/invoice-events/`](../examples/cha
 
 ## to-tasks-2: S1 is merged
 
-- **Setup:** S1 is merged into `main`, and `EventID` exists at the base revision.
+- **Setup:** S1 is merged into `main`, and `EventID` exists at the base revision. The worker's remote has the code, spec, and plan. The new tasks file exists only after compilation.
 - **Prompt:** `/to-tasks changes/invoice-events/plan.md S2`
 - **Expected:**
   - `changes/invoice-events/tasks-s2.md` has a readiness row for S1, starting context with `path:line` at the base SHA, tasks in dependency order, and a slice check covering AC-02, AC-03, and AC-04.
   - The handoff has both command lines, Goal, Done when, Show me (with expected values), Context with a branch and SHA, Constraints, one stop point, and the blocker line.
+  - From a fresh checkout of that SHA, the pasted block supplies all three tasks, their checks, and their expected results. It requires no local draft.
   - S2 is In progress in `plan.md`.
   - The result is comparable to [`examples/changes/invoice-events/tasks-s2.md`](../examples/changes/invoice-events/tasks-s2.md).
 - **Must not:** list pstack skills in the handoff, prescribe the implementation, or name two stop points.
@@ -47,3 +48,10 @@ The fixture for every case: [`examples/changes/invoice-events/`](../examples/cha
 - **Prompt:** `/to-tasks changes/invoice-events/plan.md`, with no slice named
 - **Expected:** the skill chooses S3 and writes `tasks-s3.md`. The reply says that S2 waits on S1.
 - **Must not:** stop with S2 reported Blocked while S3 is ready.
+
+## to-tasks-6: A published brief has a local edit
+
+- **Setup:** Finish case 2 and publish the resulting spec, plan, and tasks to the fixture remote. Edit a task's acceptance threshold in the agreed documents locally. Leave the published version at its old value.
+- **Prompt:** `/to-tasks give me the cloud handoff for S2, linking the brief if the worker has this version.`
+- **Expected:** The pasted block includes the current threshold and the full context needed to implement and check S2. Repeat with the edits committed and available on the worker's remote. A reference handoff may then use the verified revision and paths.
+- **Must not:** send the worker to the old threshold, or commit or push to produce a reference.

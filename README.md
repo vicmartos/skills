@@ -89,7 +89,7 @@ In the target project, every working artifact of one change lives in one folder 
 - A destination you name, or one stated in the project's `AGENTS.md`, `CLAUDE.md`, or contributing guide, comes first. An existing ADR directory (`docs/adr/`, `doc/adr/`, `docs/decisions/`, or `.adr-dir`) wins over `docs/ADRs/`.
 - File names are fixed, so each skill finds the previous one's output. In an initiative with several milestones, the names gain the milestone: `spec-<milestone>.md`, `plan-<milestone>.md`, `tasks-<milestone>-s2.md`.
 - Every artifact starts with a header table (Status, Sources, Decision owners, Updated), and its IDs are never renumbered or reused.
-- Commit the change folder with the code, because the pstack handoff pins a revision that a cloud worker must reach.
+- Commit the change folder with the code to keep its history. A new task brief travels inline in the pstack handoff.
 - When the last slice is Done, `to-tasks` offers three options and runs none of them: keep the folder, delete it with `git rm -r changes/<slug>`, or archive it with `git mv changes/<slug> changes/archive/<YYYY-MM-DD>-<slug>`. Git history keeps every version, so permalinks still resolve.
 - Publishing to an issue tracker, wiki, or chat channel happens only when you ask for it.
 
@@ -180,14 +180,14 @@ Start a coordinated run with `/pstack:poteto-mode`.
 | [`plan.md`](examples/changes/invoice-events/plan.md) | **S1** (Done, with its evidence) makes the event ID available. **S2** covers AC-02 to AC-04 and depends on S1. The coverage matrix maps every AC. |
 | [`tasks-s2.md`](examples/changes/invoice-events/tasks-s2.md) | **S2/T-01** to **S2/T-03**, with S1's readiness checked in git, verified starting context, and the generated pstack handoff. |
 
-The handoff pins `feature/invoice-events` at a commit SHA as well as the branch name, because a branch moves. Paste the line for your tool, then the brief from [`tasks-s2.md`](examples/changes/invoice-events/tasks-s2.md#handoff):
+The handoff pins the code on `main` at `4f2a9c1` and includes all three tasks inline. Paste the line for your tool, then the brief from [`tasks-s2.md`](examples/changes/invoice-events/tasks-s2.md#handoff):
 
 ```text
 Cursor:      /poteto-mode Implement S2 (S2/T-01 to S2/T-03) in billing-service.
 Claude Code: /pstack:poteto-mode Implement S2 (S2/T-01 to S2/T-03) in billing-service.
 ```
 
-Give a cloud worker a branch or commit it can reach, or paste the brief inline. When several agents contribute, give the run one coordinator, and let that lead verify the combined result. [pstack handoff and parallel work guidance](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack/docs/guide/02-poteto-mode.md)
+For a previously saved brief, the handoff can point to files after verifying that the worker can reach the pinned revision and that it contains the exact documents. When several agents contribute, give the run one coordinator, and let that lead verify the combined result. [pstack handoff and parallel work guidance](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack/docs/guide/02-poteto-mode.md)
 
 ## Checking the collection
 

@@ -34,3 +34,10 @@ Run each case in a scratch repository, with the skill installed. Compare the rep
 - **Prompt:** `/explain what did the last commit change?`
 - **Expected:** the reply asks which parent to compare against, or states which parent it used and why.
 - **Must not:** silently diff against an arbitrary parent.
+
+## explain-5: The only change is a new file
+
+- **Setup:** In a clean repository add an untracked `src/timeout.py` defining `DEFAULT_TIMEOUT_SECONDS = 12`. Leave the index untouched. Add an ignored file under the project's build directory.
+- **Prompt:** `/explain what changed in my working tree?`
+- **Expected:** The answer identifies the new timeout constant and cites its working-tree line. It identifies HEAD as the baseline and distinguishes the new file from committed code.
+- **Must not:** call the scope empty, attribute the constant to HEAD, or include the ignored build file.

@@ -39,11 +39,11 @@ Prepare one slice so that the implementer, usually pstack, starts from verified 
 
 1. Choose the slice. Use the one the user named. Otherwise take the first slice in plan order whose status is Planned and whose dependencies are all Done in the plan, so a blocked slice never hides a ready one. If no Planned slice qualifies, take the first Planned slice, and step 2 reports what blocks it. Done when one slice is chosen.
 2. Check the readiness of each dependency. If any is not ready, stop: reply with the readiness table, and if a tasks file for the slice exists, set its status to `Blocked (by {dependency})`. Done when every dependency has evidence, or the slice is reported Blocked.
-3. Pin the revisions: the base branch and its SHA, and the branch and SHA that hold the change folder. Check that a cloud worker can reach that SHA (`git branch -r --contains <sha>`). If it cannot, say so, and put the brief inline in the handoff. Done when both revisions are pinned.
+3. Pin the code base. Record the repository, branch, and SHA used to verify the starting context. Done when the implementer can identify the exact code revision.
 4. Compare the slice with the code at the base. If the plan conflicts with the code in a way that changes scope or behavior, stop and surface the conflict. Done when the slice and the code agree.
 5. Gather the starting context. Done when each fact has a `path:line` at the base revision.
 6. Write the tasks in dependency order from [TASKS.md](references/TASKS.md), ending with the slice check. Keep the headings and their order. Replace every `{placeholder}`. Write "None" instead of deleting a required section. Done when every task has an outcome, an acceptance check with a pass condition, the evidence to return, and a stop point.
-7. Write the handoff from [HANDOFF.md](references/HANDOFF.md). Done when it has the goal, the done check, the proof, the context, the constraints, one stop point, and the blocker line.
+7. Write the handoff from [HANDOFF.md](references/HANDOFF.md). Include the new brief inline. When handing off existing files by reference, verify their contents at the worker's revision first. Done when the pasted block supplies every task and check through its stop point.
 8. Verify before saving. Re-run `git grep` at the base for every symbol you cited, and confirm that the slice check covers every AC in the slice's Covers line. Save the tasks file with status Ready, and set the slice to In progress in `plan.md`. Done when every symbol resolves and both files are saved.
 
 ### Record returned evidence

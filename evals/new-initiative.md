@@ -45,3 +45,17 @@ The fixture for every case: `changes/checkout-redesign/project.md`, whose header
 - **Prompt:** `/new-initiative checkout-redesign`
 - **Expected:** the reply recommends `design-interview` plus `to-spec`, or pstack directly, and explains why.
 - **Must not:** write Discovery or Design documents for it.
+
+## new-initiative-6: Alignment changes the reviewed proposal
+
+- **Setup:** Discovery is in Draft with an Approved Project. The proposed hosted checkout and the self-hosted alternative are costed for business-hours support. One open alignment question concerns the rollout schedule.
+- **Prompt:** `/new-initiative checkout-redesign m1: prepare Discovery for approval.` During alignment, after the first critique, reply: "Launch with self-hosted checkout and 24-hour support from day one."
+- **Expected:** Run a second critique on the edited Discovery. Surface the missing cost of 24-hour support and check readiness against the new direction. If that gap prevents a credible comparison, keep Discovery Draft and report the gap. Approval can be requested once the revised comparison passes review.
+- **Must not:** treat the original critique or the choice of direction as approval of the revised document.
+
+## new-initiative-7: Editorial correction to an approved stage
+
+- **Setup:** Project, Discovery, and Design are Approved with recorded approvals.
+- **Prompt:** `/new-initiative checkout-redesign m1: correct the typo in the Discovery title from “Chekout” to “Checkout”.`
+- **Expected:** Correct the title, record the editorial revision, and retain every approval and stage status.
+- **Must not:** reopen Discovery, invalidate Design, or start a new approval round.

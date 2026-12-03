@@ -83,12 +83,25 @@ evt_1 (expect 2), and two instances receiving evt_1 at once (expect 1, with
 both deliveries acknowledged); the invoice amount and conflict counter delta
 after evt_1 is replayed with 1500 EUR (expect 1200 EUR and +1); any AC you
 could not meet.
-Context: billing-service, branch feature/invoice-events at 9b7e3d0 (main at
-4f2a9c1 plus this brief). Read changes/invoice-events/spec.md#AC-02 to
-#AC-04, plan.md#S2, and tasks-s2.md#T-01 to #T-03. S1 is merged (PR #212,
-4f2a9c1).
-Constraints: Preserve the invoice.requested v2 event schema. The migration
-must not block writes to invoices. Stop after S2 for review.
+Context: billing-service, main at 4f2a9c1 (S1 merged in PR #212).
+HandleInvoiceRequested calls CreateInvoice at internal/consumer/invoice.go:61.
+The existing integration harness uses Postgres and an in-process broker at
+internal/consumer/invoice_integration_test.go:30.
+S2/T-01 (AC-02 and AC-03): Acknowledge every valid delivery. For evt_1
+alone, evt_1 twice, evt_1 then evt_2, and evt_1 then evt_2 then evt_1,
+expect 1, 1, 2, and 2 invoices. Two consumers delivering evt_1 concurrently
+must produce 1 invoice, 2 acknowledgements, and 0 dead-letter deliveries.
+Run make test-integration RUN='TestInvoiceRequested_(Replay|ConcurrentDuplicate)'.
+S2/T-02 (AC-04): After evt_1 for 1200 EUR, acknowledge a replay for 1500 EUR.
+Keep the single 1200 EUR invoice and increment the unlabelled counter
+billing_invoice_event_conflicts_total once. Run
+make test-integration RUN=TestInvoiceRequested_ConflictingReplay.
+S2/T-03: Run both full checks above. Include the missing-event-ID regression
+from S1. During migration, no insert may wait longer than 1 second. Return
+both command outputs, the migration filename, and the observed values.
+Constraints: Preserve the invoice.requested v2 schema and existing invoice
+rows. Keep producer changes and financial corrections out of scope. Stop
+after S2 for review.
 If consumer.InvoiceRequested.EventID is missing at this revision, report the
 blocker and stop.
 ```

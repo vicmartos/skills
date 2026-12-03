@@ -18,7 +18,7 @@ Take a larger initiative from outcome to system direction, one approved stage at
 
 ## Rules
 
-- **One stage per run.** Work on the first stage of the selected milestone that is not Approved. A later stage needs every earlier stage Approved.
+- **One stage per run.** An explicit revision targets the document that owns the requested change, including an Approved document. For ordinary progression, work on the first stage awaiting work. A later stage needs every earlier stage Approved.
 - **Each stage stays at its own level.**
 
   | Stage | Holds | Must not hold |
@@ -31,7 +31,7 @@ Take a larger initiative from outcome to system direction, one approved stage at
   - Project: scope, exclusions, milestones, and measurable outcomes are specific enough to choose one milestone for Discovery, and each stage has named approvers.
   - Discovery: the options include the status quo and at least one credible alternative, all compared on the same criteria. Evidence gaps are closed with `technical-research` or listed. The proposed direction says what it gives up.
   - Design: every component and interaction of the chosen direction is described, each dependency has failure handling, success has a measure, and every open question has an owner.
-- **Critique, then align, then ask.** Before you mark a stage Awaiting approval, run `critique` on the draft, in a fresh read-only subagent if your tool has one. Resolve the findings. Then run one `design-interview` round on what remains open. Neither the critique nor the interview counts as approval.
+- **Critique before approval.** Use a fresh read-only reviewer for `critique` when available. The version presented for approval must cover any substantive changes agreed during alignment.
 - **What counts as approval.** Only an explicit approval from a decision maker listed for that stage, given in this conversation or in a linked written record. Record it in the approval log with their verbatim words or the link. An ambiguous reply such as "looks good?" is feedback, not approval. When the person replying is not a listed decision maker, record their input as feedback and ask for the decision maker's approval.
 - **Revisions keep history.** When you revise a document, keep the approved content and record each change in the revisions table. Never rewrite what was approved without a record.
 - **Downstream invalidation.** When an Approved stage changes in substance (scope, outcomes, options, the chosen direction, or anything else a decision maker approved), set it back to Draft. Mark every later stage that relied on it **Needs re-approval**, and list them in the reply. Typo and formatting fixes are not changes in substance.
@@ -43,11 +43,11 @@ Take a larger initiative from outcome to system direction, one approved stage at
 ## Steps
 
 1. Find the initiative's folder and read the header of each stage document. Identify the decision makers. Ask which milestone to work on when more than one is plausible. Done when the milestone and the decision makers are known.
-2. Select the stage: the first one for the milestone that is not Approved. If the user named a later stage, check that every earlier stage is Approved. Done when exactly one stage is selected, or the reply says which earlier stage must be approved first.
+2. Select the stage. For an explicit revision, locate the named stage or the document that owns the change, check its prerequisites, and go to step 4. For ordinary progression, select the first stage that is not Approved. If a requested later stage is blocked, report the missing approval and stop. If all are Approved, point to the approved Design for `to-spec` and stop. Done when one stage is selected or the next action is reported.
 3. If the stage is Awaiting approval, ask its listed decision makers for a decision, and record the reply in the approval log. On an approval, set the stage to Approved and stop. On feedback, continue with step 4. Done when the reply is recorded.
-4. Draft or revise the stage from its template: [PROJECT.md](references/PROJECT.md), [DISCOVERY.md](references/DISCOVERY.md), or [DESIGN.md](references/DESIGN.md). Keep the headings and their order. Replace every `{placeholder}`. Write "None" instead of deleting a required section. Done when every section has content or says None.
-5. Check readiness. If an item fails, keep the stage Draft and list the missing items. Done when every readiness item passes, or the gaps are listed.
-6. Run `critique`, resolve its findings, and run one `design-interview` round on what is still open. Done when the findings are resolved and the remaining open questions have owners.
+4. Draft or revise the stage from its template: [PROJECT.md](references/PROJECT.md), [DISCOVERY.md](references/DISCOVERY.md), or [DESIGN.md](references/DESIGN.md). Keep the headings in order, fill every placeholder, and write "None" for empty sections. When revising an Approved stage, preserve the approval log, record the change, apply the downstream invalidation rule, report the resulting statuses, and stop. A typo or formatting correction keeps its approval. Done when the stage is filled or the approved-stage revision is recorded.
+5. Check readiness. If an item fails, keep the stage Draft, list the missing items, and stop. Done when every readiness item passes, or the gaps are reported.
+6. Run `critique`, resolve its findings, and use one `design-interview` round for open decisions. If alignment changes the draft in substance, apply the agreed edits and run `critique` again on that revision. Recheck readiness after the edits. If a finding or readiness gap remains unresolved, keep the stage Draft, report the gap, and stop. Done when the revised draft passes review and readiness, or the gaps are reported.
 7. Set the status to Awaiting approval and name the approvers in the reply. Done when the header shows the new status.
 
 ## Output
